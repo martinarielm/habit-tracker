@@ -1,5 +1,6 @@
 "use server";
 
+import { neon } from "@neondatabase/serverless";
 import { SetHabitCompletion } from "../types";
 
 export async function setHabitCompletion({
@@ -7,9 +8,19 @@ export async function setHabitCompletion({
   completed,
   date,
 }: SetHabitCompletion) {
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not defined");
 
-  console.log({ habitId, date, completed });
+  const sql = neon(url);
 
-  return { habitId, date, completed };
+  if (completed) {
+    await sql`INSERT INTO completions (habit_id, date)
+    VALUES (${habitId}::uuid, ${date}::date)
+    ON CONFLICT (habit_id, date) DO NOTHING`;
+  } else {
+    await sql`DELETE FROM completions
+    WHERE habit_id = ${habitId}::uuid AND date = ${date}::date`;
+  }
+
+  return { completed, date, habitId };
 }
