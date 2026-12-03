@@ -21,6 +21,11 @@ The date displayed by the list is the Buenos Aires calendar date at request time
 
 Use `DATABASE_URL` only on the server. Local development uses the Neon `dev` branch via `.env.local`. Vercel Production has its own connection. Protect server reads and writes before deploying the database-backed version for personal use.
 
+## Product context
+
+- Read [Product vision](docs/habits-foundations/PRODUCT_VISION.md) and [Design principles](docs/habits-foundations/DESIGN_PRINCIPLES.md) before proposing product changes. Keep daily tracking easy, trust self-reported activity, and preserve accumulated progress through gaps.
+- Use the research and UX notes as references. Treat habit cards, return marks, and roadmap phases as proposals to validate within the requested scope.
+
 ## Editing conventions
 
 - Follow the surrounding TypeScript/TSX style: two-space indentation, double quotes, and semicolons.
