@@ -11,13 +11,13 @@ The stack is Next.js 16.4.6 (App Router), React 19.3.0, TypeScript with strict m
 - `app/page.tsx` composes the home page and the Suspense loading fallback.
 - `app/components/HabitList/HabitList.tsx` is an async Server Component that loads habits.
 - `app/components/HabitList/CheckList.tsx` is a Client Component that owns checkbox state and the completion count.
-- `app/components/TodayDate.tsx` displays the browser date using `es-AR` formatting.
+- `app/lib/dates.ts` formats an instant as a Buenos Aires calendar date. HabitList calculates and displays that date at request time.
 - `app/lib/data.ts` reads habits and their completion status for the requested date from Neon PostgreSQL.
 - `app/lib/actions.ts` saves checkbox changes through a Server Function. Checking inserts a completion if missing, and unchecking deletes the completion for that habit and date.
 - `app/types.ts` contains shared domain types.
 - `app/layout.tsx` and `app/globals.css` define the root layout, fonts, and global styles.
 
-The list currently loads the fixed date `2026-12-02`, while the header shows today's date. Checkbox changes persist in Neon for the date the list loads. Habit creation and deletion through the UI and private access are still pending.
+The date displayed by the list is the Buenos Aires calendar date at request time. Checkbox changes persist in Neon for that same date. Habit creation is available through the UI. Habit deletion and private access are still pending.
 
 Use `DATABASE_URL` only on the server. Local development uses the Neon `dev` branch via `.env.local`. Vercel Production has its own connection. Protect server reads and writes before deploying the database-backed version for personal use.
 

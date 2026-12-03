@@ -1,43 +1,30 @@
 # Habit Tracker
 
-A simple habit-tracking prototype built with Next.js App Router, React, TypeScript, and Tailwind CSS.
+A small habit tracker built with Next.js App Router, React, TypeScript, Tailwind CSS, and Neon PostgreSQL. Create habits and check or uncheck them to record completion. Changes persist across reloads.
 
-## Current state
-
-- Shows three sample habits with checkboxes and a completed-habits count.
-- Displays the browser's current date in Argentine Spanish (`es-AR`).
-- Loads mock habit data with a simulated one-second delay and a loading message.
-- Checkbox changes live in React state and reset when the page reloads.
-
-The habit list currently uses the fixed demo date `2026-11-26`, independently of the date shown in the header. There is no database, authentication, or habit creation/editing yet.
+The checklist shows the current date in Buenos Aires and uses that same date to load and save completions. Reload the page to switch days if it stays open past midnight. Habit deletion and private access are still pending. Use sample data on any public deployment.
 
 ## Run locally
 
-Requires Node.js 20.9 or later and npm. No environment variables or external services are required.
+Requires Node.js 20.9 or later, npm, and a Neon development branch.
 
-```bash
-npm ci
-npm run dev
-```
+1. Run the following in the branch's SQL Editor to set up a fresh database.
 
-Open [localhost:3000](http://localhost:3000).
+   ```sql
+   CREATE TABLE IF NOT EXISTS habits (
+     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+     name text NOT NULL CHECK (char_length(trim(name)) BETWEEN 1 AND 100),
+     created_at timestamptz NOT NULL DEFAULT now()
+   );
 
-## Commands
+   CREATE TABLE IF NOT EXISTS completions (
+     habit_id uuid NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+     date date NOT NULL,
+     PRIMARY KEY (habit_id, date)
+   );
+   ```
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run lint` | Run ESLint |
-| `npm run build` | Create a production build |
-| `npm start` | Serve the production build after building |
+2. Create `.env.local` in the project root and set `DATABASE_URL` to the development branch's connection string. Keep it out of Git.
+3. Run `npm ci` and then `npm run dev`. Open [localhost:3000](http://localhost:3000).
 
-There is no automated test suite configured. The layout uses Google fonts through `next/font/google`, so building may require network access to download them.
-
-## Main files
-
-- `app/page.tsx`: home page and loading boundary.
-- `app/components/HabitList/`: server-side habit loading and interactive checklist.
-- `app/components/TodayDate.tsx`: browser date display.
-- `app/lib/data.ts`: sample habits, completions, and mock data loader.
-- `app/types.ts`: shared habit types.
-- `app/globals.css`: global styles and Tailwind setup.
+Run `npm run lint` to check the code or `npm run build` to create a production build.
