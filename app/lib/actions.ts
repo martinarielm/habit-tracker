@@ -1,12 +1,12 @@
 "use server";
 
 import { neon } from "@neondatabase/serverless";
-import { SetHabitCompletion } from "../types";
+import { Habit, SetHabitCompletion } from "../types";
 
 export async function setHabitCompletion({
-  habitId,
   completed,
   date,
+  habitId,
 }: SetHabitCompletion) {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not defined");
@@ -23,4 +23,26 @@ export async function setHabitCompletion({
   }
 
   return { completed, date, habitId };
+}
+
+export async function createHabit(name: string): Promise<Habit> {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not defined");
+
+  const cleanName = name.trim();
+  if (cleanName.length < 1 || cleanName.length > 100) {
+    throw new Error("Habit name must be between 1 and 100 characters.");
+  }
+
+  const sql = neon(url);
+  const result = (await sql`INSERT INTO habits (name)
+    VALUES (${cleanName}) RETURNING id, name`) as Habit[];
+
+  const [habit] = result;
+
+  if (!habit) {
+    throw new Error("The database did not return the created habit.");
+  }
+
+  return habit;
 }

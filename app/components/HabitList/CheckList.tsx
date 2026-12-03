@@ -1,8 +1,8 @@
 "use client";
 
-import { ChangeEvent, useState, useTransition } from "react";
+import { ChangeEvent, SubmitEvent, useState, useTransition } from "react";
 import { HabitsResponse } from "@/app/types";
-import { setHabitCompletion } from "@/app/lib/actions";
+import { createHabit, setHabitCompletion } from "@/app/lib/actions";
 
 export default function CheckList({ habits, date }: HabitsResponse) {
   const [items, setItems] = useState(habits);
@@ -22,16 +22,52 @@ export default function CheckList({ habits, date }: HabitsResponse) {
     );
   };
 
+  const handleSubmitHabit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const value = new FormData(form).get("habitName");
+
+    if (typeof value !== "string") return;
+
+    const name = value.trim();
+    if (name.length === 0 || name.length > 100) return;
+
+    startTransition(async () => {
+      const habit = await createHabit(name);
+
+      setItems((prevItems) => [...prevItems, { ...habit, completed: false }]);
+      form.reset();
+    });
+  };
+
   return (
     <>
+      <form onSubmit={handleSubmitHabit}>
+        <label htmlFor="habitName">Create a Habit:</label>
+        <input
+          disabled={isPending}
+          id="habitName"
+          maxLength={100}
+          minLength={1}
+          name="habitName"
+          placeholder="New habit name"
+          required
+          type="text"
+        />
+        <button disabled={isPending} type="submit">
+          Add Habit
+        </button>
+      </form>
+
       <ul>
         {items.map((habit) => (
           <li key={habit.id}>
             <input
-              type="checkbox"
-              id={habit.id}
               checked={habit.completed}
+              id={habit.id}
               onChange={handleCheckboxChange}
+              type="checkbox"
             />
             <label htmlFor={habit.id}>{habit.name}</label>
           </li>
