@@ -41,6 +41,7 @@ Use `DATABASE_URL` only on the server. Local development uses the Neon `dev` bra
 
 - The user implements Habit Tracker as a learning project. Before suggesting code for an unfamiliar topic, explain the problem it solves, how it works, and why it fits this project.
 - Teach SQL and PostgreSQL incrementally. Explain new syntax and constraints with concrete habit-tracker examples, show what happens to the rows, and give a small exercise or verification step before offering the full implementation.
+- Teach Tailwind CSS incrementally. The user is new to it. Start with the equivalent CSS, explain a few utilities at a time using examples from Habit Tracker, and give a small exercise or verification step so the user can choose and combine utilities independently.
 - Review the user's implementation critically and explain concrete tradeoffs. Provide a complete solution or edit directly when the user requests it.
 
 ## Documentation lookup
@@ -56,13 +57,3 @@ Context7 is not needed for general programming concepts, business logic, or refa
 - There is no automated test suite or test script. Do not claim tests passed or introduce a test framework for a small unrelated change.
 - For documentation-only changes, verify commands and paths against the repository and run `git diff --check`; an application build is not required.
 - Builds may need network access because the layout uses `next/font/google`.
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
