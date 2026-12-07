@@ -2,7 +2,7 @@
 
 A small habit tracker built with Next.js App Router, React, TypeScript, Tailwind CSS, and Neon PostgreSQL. Create habits and check or uncheck them to record completion. Changes persist across reloads.
 
-The checklist shows the current date in Buenos Aires and uses that same date to load and save completions. Reload the page to switch days if it stays open past midnight. Habit deletion and private access are still pending. Use sample data on any public deployment.
+The checklist shows the current date in Buenos Aires and uses that same date to load and save completions. Reload the page to switch days if it stays open past midnight. Deleting a habit requires signing in with the authorized Google account and also removes its completion history. Private access for the rest of the app is still pending. Use sample data on any public deployment.
 
 ## Run locally
 
@@ -28,3 +28,13 @@ Requires Node.js 20.9 or later, npm, and a Neon development branch.
 3. Run `npm ci` and then `npm run dev`. Open [localhost:3000](http://localhost:3000).
 
 Run `npm run lint` to check the code or `npm run build` to create a production build.
+
+## Google sign-in and habit deletion
+
+To use Google sign-in locally, register http://localhost:3000/api/auth/callback/google as an authorized redirect URI in the Google OAuth web client. Add these settings to .env.local:
+
+- AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET: the Google OAuth client credentials.
+- AUTH_SECRET: the secret used to protect sessions.
+- AUTH_ALLOWED_EMAIL: the Google account allowed to sign in and delete habits.
+
+Visit [the login page](http://localhost:3000/login) and sign in with that account. To verify deletion, mark a disposable habit as complete on the Neon development branch. Select **Delete** and cancel once to verify that the habit stays. Then confirm deletion and reload. The habit and its completions are removed together because the database foreign key uses ON DELETE CASCADE.

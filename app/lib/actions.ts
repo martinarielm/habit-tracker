@@ -1,6 +1,7 @@
 "use server";
 
 import { neon } from "@neondatabase/serverless";
+import { auth } from "@/auth";
 import { Habit, SetHabitCompletion } from "../types";
 
 export async function setHabitCompletion({
@@ -45,4 +46,27 @@ export async function createHabit(name: string): Promise<Habit> {
   }
 
   return habit;
+}
+
+export async function deleteHabit(habitId: string): Promise<void> {
+  const session = await auth();
+  const allowedEmail = process.env.AUTH_ALLOWED_EMAIL?.trim().toLowerCase();
+  const email = session?.user?.email?.trim().toLowerCase();
+
+  if (!allowedEmail || email !== allowedEmail) {
+    throw new Error("You are not authorized to delete habits.");
+  }
+
+  if (
+    typeof habitId !== "string" ||
+    !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(habitId)
+  ) {
+    throw new Error("Invalid habit ID.");
+  }
+
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not defined");
+
+  const sql = neon(url);
+  await sql`DELETE FROM habits WHERE id = ${habitId}::uuid`;
 }

@@ -1,11 +1,16 @@
 "use client";
 
 import { ChangeEvent, SubmitEvent, useState, useTransition } from "react";
-import { HabitsResponse } from "@/app/types";
-import { createHabit, setHabitCompletion } from "@/app/lib/actions";
+import { HabitsResponse, HabitWithCompleted } from "@/app/types";
+import {
+  createHabit,
+  deleteHabit,
+  setHabitCompletion,
+} from "@/app/lib/actions";
 
 export default function CheckList({ habits, date }: HabitsResponse) {
   const [items, setItems] = useState(habits);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const handleCheckboxChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -38,6 +43,28 @@ export default function CheckList({ habits, date }: HabitsResponse) {
 
       setItems((prevItems) => [...prevItems, { ...habit, completed: false }]);
       form.reset();
+    });
+  };
+
+  const handleDeleteHabit = (habit: HabitWithCompleted) => {
+    if (
+      !window.confirm(`Delete "${habit.name}" and all its completion history?`)
+    ) {
+      return;
+    }
+
+    setDeleteError(null);
+    startTransition(async () => {
+      try {
+        await deleteHabit(habit.id);
+        setItems((prevItems) =>
+          prevItems.filter((item) => item.id !== habit.id),
+        );
+      } catch {
+        setDeleteError(
+          "Could not delete the habit. Check that you are signed in and try again.",
+        );
+      }
     });
   };
 
@@ -77,16 +104,29 @@ export default function CheckList({ habits, date }: HabitsResponse) {
         ) : (
           <ul className="mt-2 divide-y divide-divider">
             {items.map((habit) => (
-              <li key={habit.id}>
+              <li
+                key={habit.id}
+                className="flex items-center justify-between gap-2"
+              >
                 <label className="flex items-center gap-3 py-3">
                   <input
                     checked={habit.completed}
                     id={habit.id}
+                    disabled={isPending}
                     onChange={handleCheckboxChange}
                     type="checkbox"
                   />
                   {habit.name}
                 </label>
+                <button
+                  type="button"
+                  disabled={isPending}
+                  aria-label={`Delete ${habit.name}`}
+                  onClick={() => handleDeleteHabit(habit)}
+                  className="rounded-md px-2 py-1 text-sm underline-offset-4 hover:underline focus-visible:outline-2 disabled:opacity-50"
+                >
+                  Delete
+                </button>
               </li>
             ))}
           </ul>
@@ -122,6 +162,7 @@ export default function CheckList({ habits, date }: HabitsResponse) {
         </div>
       </form>
 
+      {deleteError && <p role="alert">{deleteError}</p>}
       {isPending && <output>Saving…</output>}
     </div>
   );

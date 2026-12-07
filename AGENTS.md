@@ -10,14 +10,14 @@ The stack is Next.js 16.4.6 (App Router), React 19.3.0, TypeScript with strict m
 
 - `app/page.tsx` composes the home page and the Suspense loading fallback.
 - `app/components/HabitList/HabitList.tsx` is an async Server Component that loads habits.
-- `app/components/HabitList/CheckList.tsx` is a Client Component that owns checkbox state and the completion count.
-- `app/lib/dates.ts` formats an instant as a Buenos Aires calendar date. HabitList calculates and displays that date at request time.
+- `app/components/HabitList/CheckList.tsx` is a Client Component that owns the habit list and derives the completion count. It renders the Today, My habits, and New habit cards and handles creation, completion, and confirmed deletion.
+- `app/lib/dates.ts` formats an instant as a Buenos Aires calendar date. HabitList calculates that date at request time and CheckList displays it.
 - `app/lib/data.ts` reads habits and their completion status for the requested date from Neon PostgreSQL.
-- `app/lib/actions.ts` saves checkbox changes through a Server Function. Checking inserts a completion if missing, and unchecking deletes the completion for that habit and date.
+- `app/lib/actions.ts` contains Server Functions for adding habits, saving checkbox changes, and deleting habits. Deletion checks the authorized Google session and the database removes associated completions.
 - `app/types.ts` contains shared domain types.
 - `app/layout.tsx` and `app/globals.css` define the root layout, fonts, and global styles.
 
-The date displayed by the list is the Buenos Aires calendar date at request time. Checkbox changes persist in Neon for that same date. Habit creation is available through the UI. Habit deletion and private access are still pending.
+The date displayed by the list is the Buenos Aires calendar date at request time. Checkbox changes persist in Neon for that same date. The UI supports habit creation and deletion. Access checks for reading, creating, and toggling habits are still pending.
 
 Use `DATABASE_URL` only on the server. Local development uses the Neon `dev` branch via `.env.local`. Vercel Production has its own connection. Protect server reads and writes before deploying the database-backed version for personal use.
 
@@ -32,7 +32,7 @@ Use `DATABASE_URL` only on the server. Local development uses the Neon `dev` bra
 - Reuse shared types and keep TypeScript strict; avoid `any`.
 - Keep data loading in Server Components and interactive state in small Client Components.
 - Use the existing `@/` alias for root-relative imports where appropriate.
-- Preserve accessible checkbox labels and semantic HTML.
+- Preserve accessible checkbox labels and semantic HTML. Write all user-facing app text and UI examples in English.
 - Use the existing Tailwind/global CSS setup. Inspect `next.config.ts` before changing build configuration; it enables Cache Components, partial prefetching, and the Tailwind Turbopack loader.
 - Do not edit generated output such as `.next/`, `next-env.d.ts`, or `node_modules/`.
 - Preserve unrelated user changes and keep documentation aligned with implemented features.
@@ -42,7 +42,7 @@ Use `DATABASE_URL` only on the server. Local development uses the Neon `dev` bra
 - The user implements Habit Tracker as a learning project. Before suggesting code for an unfamiliar topic, explain the problem it solves, how it works, and why it fits this project.
 - Teach SQL and PostgreSQL incrementally. Explain new syntax and constraints with concrete habit-tracker examples, show what happens to the rows, and give a small exercise or verification step before offering the full implementation.
 - Teach Tailwind CSS incrementally. The user is new to it. Start with the equivalent CSS, explain a few utilities at a time using examples from Habit Tracker, and give a small exercise or verification step so the user can choose and combine utilities independently.
-- Review the user's implementation critically and explain concrete tradeoffs. Provide a complete solution or edit directly when the user requests it.
+- Review the user's implementation critically and explain concrete tradeoffs. Guide the user step by step by default. Edit project files only when the user explicitly asks you to apply or implement the change.
 
 ## Documentation lookup
 
@@ -53,7 +53,7 @@ Context7 is not needed for general programming concepts, business logic, or refa
 ## Validation
 
 - For code changes, run `npm run lint` and `npm run build`; report failures and distinguish existing issues from regressions.
-- For checklist changes, use the Neon `dev` branch. Check that saved habits render, toggling updates the count, and checking and unchecking each persist after reloading.
+- For checklist changes, use the Neon `dev` branch. Check that saved habits render, toggling updates the count, and checking and unchecking each persist after reloading. For deletion changes, verify cancellation, confirmed deletion, and persistence after reloading with a disposable habit.
 - There is no automated test suite or test script. Do not claim tests passed or introduce a test framework for a small unrelated change.
 - For documentation-only changes, verify commands and paths against the repository and run `git diff --check`; an application build is not required.
 - Builds may need network access because the layout uses `next/font/google`.
