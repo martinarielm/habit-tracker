@@ -9,12 +9,5 @@ export default async function HabitList() {
   const date = getTodayDate(new Date());
   const response = await getHabits(date);
 
-  return (
-    <>
-      <p>
-        <time dateTime={response.date}>{response.date}</time>
-      </p>
-      <CheckList habits={response.habits} date={response.date} />
-    </>
-  );
+  return <CheckList habits={response.habits} date={response.date} />;
 }
