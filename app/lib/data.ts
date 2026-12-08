@@ -1,7 +1,9 @@
 import { neon } from "@neondatabase/serverless";
 import { HabitsResponse, HabitWithCompleted } from "@/app/types";
+import { requireOwner } from "./require-owner";
 
 export async function getHabits(date: string): Promise<HabitsResponse> {
+  await requireOwner();
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not defined");
 
