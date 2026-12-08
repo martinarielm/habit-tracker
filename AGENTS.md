@@ -13,13 +13,14 @@ The stack is Next.js 16.4.6 (App Router), React 19.3.0, TypeScript with strict m
 - `app/components/HabitList/CheckList.tsx` is a Client Component that owns the habit list and derives the completion count. It renders the Today, My habits, and New habit cards and handles creation, completion, and confirmed deletion.
 - `app/lib/dates.ts` formats an instant as a Buenos Aires calendar date. HabitList calculates that date at request time and CheckList displays it.
 - `app/lib/data.ts` reads habits and their completion status for the requested date from Neon PostgreSQL.
-- `app/lib/actions.ts` contains Server Functions for adding habits, saving checkbox changes, and deleting habits. Deletion checks the authorized Google session and the database removes associated completions.
+- `app/lib/actions.ts` contains Server Functions for adding habits, saving checkbox changes, and deleting habits. All habit writes require the authorized Google session. The database removes associated completions when a habit is deleted.
+- `app/lib/require-owner.ts` centralizes the account check for habit reads and writes and redirects unauthorized requests to `/login`.
 - `app/types.ts` contains shared domain types.
 - `app/layout.tsx` and `app/globals.css` define the root layout, fonts, and global styles.
 
-The date displayed by the list is the Buenos Aires calendar date at request time. Checkbox changes persist in Neon for that same date. The UI supports habit creation and deletion. Access checks for reading, creating, and toggling habits are still pending.
+The date displayed by the list is the Buenos Aires calendar date at request time. Checkbox changes persist in Neon for that same date. The UI supports habit creation and deletion. Reading, creating, toggling, and deleting habits all require the authorized Google account.
 
-Use `DATABASE_URL` only on the server. Local development uses the Neon `dev` branch via `.env.local`. Vercel Production has its own connection. Protect server reads and writes before deploying the database-backed version for personal use.
+Use `DATABASE_URL` only on the server. Local development uses the Neon `dev` branch via `.env.local`. Vercel Production has its own connection. See `README.md` for the production OAuth callback and environment variables.
 
 ## Product context
 
@@ -53,6 +54,7 @@ Context7 is not needed for general programming concepts, business logic, or refa
 ## Validation
 
 - For code changes, run `npm run lint` and `npm run build`; report failures and distinguish existing issues from regressions.
+- For access changes, verify that opening `/` in a private window leads to `/login` and that the authorized Google account can load the habit list.
 - For checklist changes, use the Neon `dev` branch. Check that saved habits render, toggling updates the count, and checking and unchecking each persist after reloading. For deletion changes, verify cancellation, confirmed deletion, and persistence after reloading with a disposable habit.
 - There is no automated test suite or test script. Do not claim tests passed or introduce a test framework for a small unrelated change.
 - For documentation-only changes, verify commands and paths against the repository and run `git diff --check`; an application build is not required.
