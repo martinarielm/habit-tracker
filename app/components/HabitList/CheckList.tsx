@@ -7,6 +7,7 @@ import {
   deleteHabit,
   setHabitCompletion,
 } from "@/app/lib/actions";
+import DayCarousel from "./DayCarousel";
 
 export default function CheckList({ habits, date }: HabitsResponse) {
   const [items, setItems] = useState(habits);
@@ -72,6 +73,7 @@ export default function CheckList({ habits, date }: HabitsResponse) {
 
   return (
     <div className="grid gap-4">
+      <DayCarousel date={date} />
       <section
         aria-labelledby="today-heading"
         className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-summary p-4"
